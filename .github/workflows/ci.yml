@@ -19,6 +19,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check for tracked .env files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git ls-files -z | (
+            status=0
+            while IFS= read -r -d '' path; do
+              name=${path##*/}
+              if [[ $name != .env.example && ( $name == .env || $name == .env.* ) ]]; then
+                printf 'Forbidden tracked path: %q\n' "$path" >&2
+                status=1
+              fi
+            done
+            exit "$status"
+          )
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
